@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<style>
+  :root{
+    --bg:#FAFAF8; --surface:#FFF; --surface-2:#F1EFE8; --border:#DEDCD2;
+    --text:#26251F; --text-2:#6B6A62; --text-3:#9B9A90;
+    --accent:#0F6E56; --accent-bg:#E1F5EE;
+    --warn:#8A6A1E; --warn-bg:#FBF1D8; --warn-border:#C9A227;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);padding:28px 16px;}
+  .switch{max-width:1240px;margin:0 auto 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .switch span{font-size:12px;color:var(--text-3);width:64px;flex-shrink:0;}
+  .switch button{font-size:12.5px;padding:6px 13px;border-radius:7px;border:1px solid var(--border);background:#fff;color:var(--text-2);cursor:pointer;}
+  .switch button.on{background:var(--text);color:#fff;border-color:var(--text);}
+  .switch.row2{margin-bottom:18px;}
+
+  .frame{position:relative;max-width:1240px;margin:0 auto;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+  .topbar{height:52px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 18px;}
+  .crumb{font-size:13px;color:var(--text-2);}
+  .crumb b{color:var(--text);}
+  .top-acts{display:flex;gap:8px;}
+  .bg{font-size:12px;padding:6px 12px;border-radius:6px;border:1px solid var(--border);color:var(--text-2);cursor:pointer;}
+  .bd{font-size:12px;padding:6px 12px;border-radius:6px;background:var(--text);color:#fff;border:1px solid var(--text);cursor:pointer;}
+  .layout{display:flex;min-height:600px;}
+  .side{width:196px;border-right:1px solid var(--border);padding:16px 12px;flex-shrink:0;display:flex;flex-direction:column;}
+  .side .lbl{font-size:10px;letter-spacing:.05em;color:var(--text-3);margin-bottom:3px;}
+  .side .vname{font-size:12.5px;font-weight:600;margin-bottom:16px;line-height:1.4;}
+  .nav{font-size:13px;color:var(--text-2);padding:7px 10px;border-radius:6px;margin-bottom:2px;cursor:pointer;}
+  .nav.on{background:var(--surface-2);color:var(--text);font-weight:600;}
+  .main{flex:1;padding:20px 22px;min-width:0;display:flex;flex-direction:column;}
+  .eyebrow{font-size:10px;letter-spacing:.06em;color:var(--text-3);margin-bottom:3px;}
+  .h1{font-size:18px;font-weight:700;margin-bottom:14px;}
+  .hidden{display:none;}
+
+  /* S1 */
+  .visitcard{border:1px solid var(--border);border-radius:9px;padding:12px 16px;display:flex;gap:26px;margin-bottom:14px;font-size:12.5px;}
+  .visitcard .k{color:var(--text-3);font-size:10.5px;margin-bottom:2px;}
+  .s1-tools{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .s1-tools .cnt{font-size:12px;color:var(--text-2);}
+  .viewtoggle{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+  .vt{font-size:12px;padding:5px 11px;color:var(--text-3);cursor:pointer;}
+  .vt.on{background:var(--text);color:#fff;}
+  .igrid{display:grid;grid-template-columns:repeat(6,1fr);gap:13px;margin-bottom:18px;}
+  .icard{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#fff;position:relative;}
+  .icard .im{aspect-ratio:1/1;background:repeating-linear-gradient(45deg,#EDEBE3,#EDEBE3 6px,#F6F5F0 6px,#F6F5F0 12px);}
+  .icard .m{padding:7px 9px;}
+  .icard .fn{font-size:10.5px;font-weight:600;}
+  .icard .tm{font-size:10px;color:var(--text-3);margin-top:1px;}
+  .icard .cb{position:absolute;top:6px;left:6px;width:15px;height:15px;border-radius:4px;background:var(--text);border:1.5px solid var(--text);color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;}
+  .icard .stg{position:absolute;top:6px;right:6px;font-size:9px;padding:1px 6px;border-radius:9px;background:#fff;border:1px solid var(--border);color:var(--text-2);}
+  .icard .stg.done{color:var(--accent);border-color:var(--accent);}
+  .icard.off{opacity:.45;}
+  .icard.off .cb{background:#fff;color:transparent;border-color:var(--text-3);}
+  .ilist{border:1px solid var(--border);border-radius:9px;overflow:hidden;margin-bottom:18px;}
+  .il-head{display:flex;background:var(--surface-2);padding:8px 14px;font-size:10.5px;color:var(--text-2);}
+  .il-row{display:flex;align-items:center;padding:7px 14px;border-top:1px solid var(--border);font-size:12px;}
+  .il-row .cb{width:14px;height:14px;border-radius:3.5px;background:var(--text);border:1.5px solid var(--text);color:#fff;font-size:8.5px;display:flex;align-items:center;justify-content:center;margin-right:16px;}
+  .il-row.off{opacity:.45;}.il-row.off .cb{background:#fff;color:transparent;border-color:var(--text-3);}
+  .il-row .th{width:36px;height:36px;border-radius:5px;background:repeating-linear-gradient(45deg,#EDEBE3,#EDEBE3 5px,#F6F5F0 5px,#F6F5F0 10px);margin-right:14px;}
+  .il-row .c3{flex:1;font-weight:600;}
+  .il-row .c4{width:64px;color:var(--text-3);}.il-row .c5{width:64px;color:var(--text-3);}
+  .il-row .c6{width:82px;text-align:right;font-size:11px;}
+  .st-done{color:var(--accent);}.st-wait{color:var(--text-3);}
+  .il-head .h1c{width:66px;}.il-head .h3c{flex:1;}.il-head .h4c{width:64px;}.il-head .h5c{width:64px;}.il-head .h6c{width:82px;text-align:right;}
+  .bottombar{margin-top:auto;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:14px;}
+  .progress-wrap{flex:1;margin-right:20px;}
+  .pbar{height:6px;background:var(--surface-2);border-radius:3px;}
+  .pbar i{display:block;height:100%;width:42%;background:var(--accent);border-radius:3px;}
+  .ptxt{font-size:11px;color:var(--text-2);margin-top:4px;}
+  .cta{font-size:13px;font-weight:600;padding:9px 20px;border-radius:7px;background:var(--accent);color:#fff;border:none;cursor:pointer;}
+  .cta.disabled{background:var(--surface-2);color:var(--text-3);cursor:not-allowed;}
+
+  /* dropzone (空态) */
+  .dropzone{flex:1;border:2px dashed var(--border);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#FCFCFA;min-height:360px;padding:30px;}
+  .dropzone .dzicon{width:56px;height:56px;border:2px dashed var(--text-3);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--text-3);margin-bottom:16px;}
+  .dropzone .dzt{font-size:15px;font-weight:600;margin-bottom:6px;}
+  .dropzone .dzs{font-size:12px;color:var(--text-3);margin-bottom:18px;line-height:1.6;}
+  .dropzone .dzb{font-size:12.5px;font-weight:600;padding:9px 20px;border-radius:7px;background:var(--text);color:#fff;}
+  .dropzone .dzhint{font-size:11px;color:var(--text-3);margin-top:14px;}
+
+  /* ===== S2 双栏 ===== */
+  .s2-main{flex:1;padding:16px 18px;min-width:0;display:flex;flex-direction:column;}
+  .dimbar{display:flex;align-items:center;gap:8px;background:var(--surface-2);border-radius:8px;padding:7px 10px;margin-bottom:14px;flex-wrap:wrap;}
+  .dimbar .dl{font-size:11px;color:var(--text-3);}
+  .dim{font-size:12.5px;padding:6px 14px;border-radius:6px;color:var(--text-2);cursor:pointer;}
+  .dim.on{background:#fff;color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.07);}
+  .verifypill{margin-left:auto;font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:20px;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-border);}
+  .verifypill.clear{background:var(--accent-bg);color:var(--accent);border-color:var(--accent);}
+  .cols{display:flex;gap:20px;flex:1;}
+  .col-left{flex:1.4;min-width:0;}
+  .col-right{flex:1;min-width:0;border-left:1px solid var(--border);padding-left:20px;}
+  .col-right .rh{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:7px;margin-bottom:4px;}
+  .col-right .rh .i{width:15px;height:15px;border-radius:50%;border:1px solid var(--text-3);color:var(--text-3);font-size:9px;display:flex;align-items:center;justify-content:center;}
+  .col-right .rsub{font-size:10.5px;color:var(--text-3);margin-bottom:12px;}
+  .ggroup{margin-bottom:16px;}
+  .ghead{display:flex;align-items:baseline;gap:9px;margin-bottom:8px;}
+  .gtitle{font-size:13px;font-weight:700;}
+  .gcount{font-size:10.5px;color:var(--text-3);}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;}
+  .pc{border:1px solid var(--border);border-radius:8px;overflow:hidden;position:relative;background:#fff;}
+  .pc .img{aspect-ratio:4/3;background:repeating-linear-gradient(45deg,#EDEBE3,#EDEBE3 6px,#F6F5F0 6px,#F6F5F0 12px);}
+  .pc .heart{position:absolute;top:6px;left:6px;width:19px;height:19px;border-radius:50%;background:#fff;border:1px solid var(--border);font-size:10px;display:flex;align-items:center;justify-content:center;color:var(--text-3);}
+  .pc .heart.on{color:#C0392B;border-color:#C0392B;}
+  .pc .meta{padding:7px 9px;}
+  .pc .nm{font-size:11px;font-weight:700;line-height:1.3;}
+  .pc .cf{font-size:10px;color:var(--text-3);margin-top:2px;}
+  .pc.sel{outline:2px solid var(--text);}
+  .vitem{display:flex;gap:13px;align-items:center;border:1px dashed var(--warn-border);border-radius:9px;padding:11px;margin-bottom:11px;background:#FFFDF9;}
+  .vitem .vimg{width:88px;height:66px;border-radius:7px;background:repeating-linear-gradient(45deg,#EDEBE3,#EDEBE3 6px,#F6F5F0 6px,#F6F5F0 12px);flex-shrink:0;}
+  .vitem .vbody{flex:1;min-width:0;}
+  .vitem .vname{font-size:12.5px;font-weight:700;}
+  .vitem .vq{font-size:10px;color:var(--warn);width:14px;height:14px;border:1px solid var(--warn-border);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-left:4px;}
+  .vitem .vconf{font-size:10.5px;color:var(--warn);margin:3px 0 8px;}
+  .vitem .vacts{display:flex;gap:7px;}
+  .vitem .vb{font-size:10.5px;padding:4px 10px;border-radius:6px;font-weight:600;cursor:pointer;}
+  .vitem .vb.pri{background:var(--text);color:#fff;}
+  .vitem .vb.sec{border:1px solid var(--border);color:var(--text-2);background:#fff;}
+  .vfoot{font-size:10.5px;color:var(--text-3);text-align:center;margin-top:6px;}
+  .verify-empty{border:1px dashed var(--border);border-radius:9px;padding:34px 18px;text-align:center;background:#FCFCFA;}
+  .verify-empty .vecheck{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);font-size:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;}
+  .verify-empty .vet{font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:5px;}
+  .verify-empty .ves{font-size:10.5px;color:var(--text-3);line-height:1.6;}
+  .s2-bottom{margin-top:auto;display:flex;align-items:center;justify-content:flex-end;gap:14px;border-top:1px solid var(--border);padding-top:14px;}
+  .s2-bottom .hint{font-size:11px;color:var(--text-3);}
+
+  .insp{width:322px;border-left:1px solid var(--border);padding:16px;flex-shrink:0;font-size:12px;}
+  .insp .sec{margin-bottom:14px;}
+  .insp .sh{font-size:10px;letter-spacing:.05em;color:var(--text-3);margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;}
+  .insp .obj{font-size:15px;font-weight:700;}
+  .insp .fm{font-size:10.5px;color:var(--text-3);margin-top:2px;}
+  .chip{display:inline-block;font-size:9.5px;padding:2px 7px;border-radius:4px;font-weight:600;}
+  .chip.conf{background:var(--surface-2);color:var(--text);}
+  .chip.ml{background:#EAE7DC;color:#6B6350;}
+  .chip.as{background:var(--accent-bg);color:var(--accent);}
+  .chip.ai{background:#fff;color:var(--accent);border:1px dashed var(--accent);}
+  .chip.mm{background:#FDF3E7;color:#9A6B2F;}
+  .ibox{border:1px solid var(--border);border-radius:7px;padding:9px 11px;line-height:1.55;color:var(--text-2);}
+  .ibox.ocr{font-family:ui-monospace,monospace;font-size:10.5px;background:var(--surface-2);}
+  .ibox.aiseg{border-style:dashed;border-color:var(--accent);background:#FBFEFD;margin-top:6px;}
+  .refl textarea{width:100%;border:1px solid var(--border);border-radius:7px;padding:9px;font-size:11.5px;font-family:inherit;color:var(--text-2);resize:none;height:54px;background:#FFFDF8;}
+  .refl .savebtn{margin-top:6px;font-size:11px;padding:5px 12px;border-radius:6px;border:1px solid var(--accent);color:var(--accent);background:#fff;font-weight:600;}
+  .acts{display:flex;gap:7px;}
+  .acts .a1{flex:1;font-size:12px;font-weight:600;padding:8px;border-radius:7px;background:var(--text);color:#fff;text-align:center;}
+  .acts .a2{flex:1;font-size:12px;padding:8px;border-radius:7px;border:1px solid var(--border);color:var(--text-2);text-align:center;}
+
+  /* S3 */
+  .s3-main{flex:1;padding:0;min-width:0;background:var(--bg);display:flex;flex-direction:column;}
+  .s3-tool{display:flex;align-items:center;gap:10px;padding:11px 22px;border-bottom:1px solid var(--border);background:#fff;}
+  .s3-tool .eb{font-size:10px;letter-spacing:.06em;color:var(--text-3);margin-right:4px;}
+  .s3-title{font-size:14.5px;font-weight:700;}
+  .s3-tabs{display:flex;gap:6px;margin-left:8px;}
+  .s3-tab{font-size:11px;padding:4px 11px;border-radius:6px;border:1px solid var(--border);color:var(--text-2);cursor:pointer;}
+  .s3-tab.on{background:var(--text);color:#fff;border-color:var(--text);}
+  .s3-tpl{font-size:10.5px;color:var(--text-3);margin-left:auto;}
+  .doc{max-width:620px;margin:22px auto 30px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:32px 40px;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+  .doc .dd{font-size:11px;color:var(--text-3);}
+  .doc h2{font-size:21px;margin:6px 0 4px;}
+  .doc .lead{font-size:13px;color:var(--text-2);line-height:1.7;margin-bottom:22px;}
+  .doc h3{font-size:14px;margin:24px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+  .docphotos{display:flex;gap:10px;margin-bottom:12px;}
+  .dph{flex:1;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+  .dph .im{aspect-ratio:16/10;background:repeating-linear-gradient(45deg,#EDEBE3,#EDEBE3 6px,#F6F5F0 6px,#F6F5F0 12px);}
+  .dph .cap{font-size:10.5px;padding:6px 9px;color:var(--text-2);}
+  .block{position:relative;border-radius:8px;padding:11px 13px;margin-bottom:10px;font-size:12.5px;line-height:1.7;}
+  .block.mine{background:#FFFDF8;border:1px solid #EFE4CE;color:var(--text);}
+  .block.aigen{background:#FBFEFD;border:1px dashed var(--accent);color:var(--text-2);}
+  .block .tag{position:absolute;top:-8px;left:12px;}
+  .block .ops{position:absolute;top:8px;right:10px;font-size:10px;color:var(--text-3);}
+  .addtext{border:1px dashed var(--border);border-radius:8px;padding:13px;font-size:12.5px;color:var(--text-3);margin:14px 0 10px;background:#FCFCFA;}
+  .addimg{border:1px dashed var(--border);border-radius:8px;padding:18px;text-align:center;font-size:12px;color:var(--text-3);background:#FCFCFA;}
+
+  /* skeleton (生成中) */
+  .skel{background:linear-gradient(90deg,#EFEEE8 25%,#F6F5F0 50%,#EFEEE8 75%);background-size:200% 100%;animation:shim 1.4s linear infinite;border-radius:6px;}
+  @keyframes shim{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+  .genline{height:12px;margin-bottom:9px;}
+  .gennote{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 0 26px;}
+  .genspin{width:30px;height:30px;border:3px solid var(--surface-2);border-top-color:var(--accent);border-radius:50%;animation:spin 0.9s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .gentxt{font-size:12.5px;color:var(--text-2);font-weight:600;}
+  .gensub{font-size:11px;color:var(--text-3);}
+
+  /* canvas 视图 */
+  .board{position:relative;flex:1;overflow:hidden;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,.035) 1px, transparent 1px) 0 0/26px 26px,
+      linear-gradient(0deg, rgba(0,0,0,.035) 1px, transparent 1px) 0 0/26px 26px,
+      var(--bg);}
+  .clabel{position:absolute;font-size:11px;font-weight:700;color:var(--text-2);background:var(--surface-2);padding:4px 11px;border-radius:6px;border:1px solid var(--border);}
+  .node{position:absolute;width:172px;background:#fff;border:1px solid var(--border);border-radius:9px;padding:8px;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+  .node .nimg{aspect-ratio:4/3;border-radius:6px;background:repeating-linear-gradient(45deg,#EDEBE3,#EDEBE3 6px,#F6F5F0 6px,#F6F5F0 12px);margin-bottom:6px;}
+  .node .ntitle{font-size:11px;font-weight:700;}
+  .node .nmeta{font-size:9.5px;color:var(--text-3);margin-top:1px;}
+  .node .nheart{position:absolute;top:14px;left:14px;font-size:10px;color:#C0392B;}
+  .note-node{position:absolute;width:158px;background:#FFFDF8;border:1px solid #EFE4CE;border-radius:8px;padding:9px 10px;font-size:11px;line-height:1.5;color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.06);}
+  .note-node.aigen{background:#FBFEFD;border:1px dashed var(--accent);color:var(--text-2);}
+  .note-node .ntag{margin-bottom:5px;}
+  .conn{position:absolute;border-top:1.5px dashed var(--text-3);opacity:.5;}
+  .board-hint{position:absolute;bottom:12px;right:16px;font-size:10.5px;color:var(--text-3);background:#fff;border:1px solid var(--border);padding:5px 10px;border-radius:6px;}
+
+  /* ===== Visit Library 参观库首页 ===== */
+  .lib-head{padding:26px 32px 18px;border-bottom:1px solid var(--border);display:flex;align-items:flex-end;justify-content:space-between;}
+  .lib-head .app{font-size:11px;letter-spacing:.08em;color:var(--text-3);margin-bottom:5px;}
+  .lib-head h1{font-size:22px;margin:0;font-weight:700;}
+  .lib-head .sub{font-size:12px;color:var(--text-2);margin-top:4px;}
+  .lib-new{font-size:13px;font-weight:600;padding:10px 18px;border-radius:8px;background:var(--accent);color:#fff;border:none;cursor:pointer;}
+  .lib-body{padding:22px 32px 30px;}
+  .lib-filter{display:flex;gap:8px;margin-bottom:16px;align-items:center;}
+  .lib-filter .lf{font-size:12px;padding:6px 13px;border-radius:20px;border:1px solid var(--border);color:var(--text-2);cursor:pointer;}
+  .lib-filter .lf.on{background:var(--text);color:#fff;border-color:var(--text);}
+  .lib-filter .lsearch{margin-left:auto;font-size:12px;color:var(--text-3);border:1px solid var(--border);border-radius:7px;padding:7px 12px;width:200px;}
+  .vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .vg{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;}
+  .vg .cover{aspect-ratio:16/9;background:repeating-linear-gradient(45deg,#EDEBE3,#EDEBE3 7px,#F6F5F0 7px,#F6F5F0 14px);position:relative;}
+  .vg .cover .cnt{position:absolute;bottom:8px;right:8px;font-size:10px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:2px 9px;color:var(--text-2);}
+  .vg .vbody{padding:12px 14px;}
+  .vg .vt{font-size:14px;font-weight:700;}
+  .vg .vd{font-size:11px;color:var(--text-3);margin-top:2px;}
+  .vg .vs{margin-top:10px;display:flex;align-items:center;gap:7px;}
+  .vg .badge{font-size:10px;padding:2px 9px;border-radius:5px;font-weight:600;}
+  .badge.done{background:var(--accent-bg);color:var(--accent);}
+  .badge.draft{background:var(--surface-2);color:var(--text-2);}
+  .badge.exp{background:#EEEAE0;color:#6B6350;}
+  .vg .vprog{font-size:10px;color:var(--text-3);}
+  .vg.newcard{border-style:dashed;display:flex;align-items:center;justify-content:center;min-height:210px;color:var(--text-3);flex-direction:column;gap:8px;}
+  .vg.newcard .plus{font-size:30px;font-weight:300;}
+
+  /* ===== 弹窗 通用 ===== */
+  .overlay{position:absolute;inset:0;background:rgba(20,20,18,.32);display:flex;align-items:center;justify-content:center;z-index:20;padding:24px;}
+  .modal{background:#fff;border:1px solid var(--border);border-radius:12px;width:480px;max-width:100%;box-shadow:0 16px 48px rgba(0,0,0,.22);overflow:hidden;max-height:100%;display:flex;flex-direction:column;}
+  .modal.wide{width:640px;}
+  .modal-h{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+  .modal-t{font-size:15px;font-weight:700;}
+  .modal-x{margin-left:auto;color:var(--text-3);font-size:17px;cursor:pointer;}
+  .modal-b{padding:18px 20px;overflow:auto;}
+  .modal-f{padding:13px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;align-items:center;}
+  .modal-f .lnote{margin-right:auto;font-size:11px;color:var(--text-3);}
+  .field{margin-bottom:15px;}
+  .field label{display:block;font-size:11px;color:var(--text-3);margin-bottom:5px;letter-spacing:.02em;}
+  .field .inp{border:1px solid var(--border);border-radius:7px;padding:9px 11px;font-size:12.5px;color:var(--text);background:#fff;display:flex;align-items:center;justify-content:space-between;}
+  .field .inp .ph{color:var(--text-3);}
+  .field-row{display:flex;gap:12px;}
+  .field-row .field{flex:1;}
+  .mini-drop{border:2px dashed var(--border);border-radius:9px;padding:22px;text-align:center;font-size:12px;color:var(--text-3);background:#FCFCFA;line-height:1.6;}
+  .btn-pri{font-size:12.5px;font-weight:600;padding:9px 18px;border-radius:7px;background:var(--accent);color:#fff;border:none;cursor:pointer;}
+  .btn-sec{font-size:12.5px;padding:9px 16px;border-radius:7px;border:1px solid var(--border);background:#fff;color:var(--text-2);cursor:pointer;}
+
+  /* radio cards (export) */
+  .radiocards{display:flex;gap:12px;margin-bottom:6px;}
+  .rcard{flex:1;border:1px solid var(--border);border-radius:9px;padding:14px;cursor:pointer;position:relative;}
+  .rcard.on{border-color:var(--accent);background:var(--accent-bg);}
+  .rcard .rc-ic{width:100%;height:70px;border-radius:6px;background:repeating-linear-gradient(45deg,#EDEBE3,#EDEBE3 5px,#F6F5F0 5px,#F6F5F0 10px);margin-bottom:10px;}
+  .rcard .rc-t{font-size:12.5px;font-weight:700;}
+  .rcard .rc-s{font-size:10.5px;color:var(--text-3);margin-top:2px;line-height:1.5;}
+  .rcard .rc-r{position:absolute;top:10px;right:10px;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--text-3);}
+  .rcard.on .rc-r{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px #fff;}
+  .optrow{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);}
+  .optrow:last-child{border-bottom:none;}
+  .optrow .ot{font-size:12.5px;font-weight:600;}
+  .optrow .os{font-size:10.5px;color:var(--text-3);margin-top:2px;}
+  /* toggle switch (灰度) */
+  .tg{width:38px;height:22px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border);position:relative;flex-shrink:0;cursor:pointer;}
+  .tg::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;border:1px solid var(--border);transition:.15s;}
+  .tg.on{background:var(--accent);border-color:var(--accent);}
+  .tg.on::after{left:18px;border-color:var(--accent);}
+  .checkline{display:flex;align-items:center;gap:9px;font-size:12px;padding:6px 0;}
+  .ck{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--text-3);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;}
+  .ck.on{background:var(--text);border-color:var(--text);}
+
+  /* select group for material picker */
+  .selgroup{border:1px solid var(--border);border-radius:9px;margin-bottom:12px;overflow:hidden;}
+  .selgroup .sgh{display:flex;align-items:center;gap:9px;padding:9px 12px;background:var(--surface-2);font-size:12px;font-weight:700;}
+  .selgroup .sgh .sgc{font-size:10px;color:var(--text-3);font-weight:400;margin-left:auto;}
+  .selphotos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:11px 12px;}
+  .selp{position:relative;border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+  .selp .spim{aspect-ratio:1/1;background:repeating-linear-gradient(45deg,#EDEBE3,#EDEBE3 5px,#F6F5F0 5px,#F6F5F0 10px);}
+  .selp .spcb{position:absolute;top:4px;left:4px;width:14px;height:14px;border-radius:4px;background:var(--text);border:1.5px solid var(--text);color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;}
+  .selp .spn{font-size:8.5px;padding:3px 4px;color:var(--text-2);line-height:1.2;}
+  .selp.off{opacity:.4;}.selp.off .spcb{background:#fff;color:transparent;border-color:var(--text-3);}
+
+  /* Settings 设置页 */
+  .set-main{flex:1;padding:22px 26px;min-width:0;overflow:auto;}
+  .set-sec{max-width:640px;margin-bottom:26px;}
+  .set-sec .st{font-size:13px;font-weight:700;margin-bottom:3px;}
+  .set-sec .ss{font-size:11px;color:var(--text-3);margin-bottom:12px;}
+  .set-card{border:1px solid var(--border);border-radius:9px;overflow:hidden;}
+  .set-row{display:flex;align-items:center;gap:14px;padding:13px 15px;border-bottom:1px solid var(--border);}
+  .set-row:last-child{border-bottom:none;}
+  .set-row .srl{flex:1;}
+  .set-row .srt{font-size:12.5px;font-weight:600;}
+  .set-row .srs{font-size:10.5px;color:var(--text-3);margin-top:2px;line-height:1.5;}
+  .set-row .srsel{font-size:12px;border:1px solid var(--border);border-radius:6px;padding:6px 12px;color:var(--text);background:#fff;}
+  .sourcelegend{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px;}
+</style>
+</head>
+<body>
+
+<div class="switch">
+  <span>主屏</span>
+  <button data-t="f-lib" onclick="show('f-lib')">参观库首页</button>
+  <button data-t="s1" class="on" onclick="show('s1')">① 导入</button>
+  <button data-t="s2" onclick="show('s2')">② 整理分类</button>
+  <button data-t="s3" onclick="show('s3')">③ 笔记</button>
+  <button data-t="f-export" onclick="show('f-export')">导出</button>
+  <button data-t="f-settings" onclick="show('f-settings')">设置</button>
+</div>
+<div class="switch row2">
+  <span>状态 / 弹窗</span>
+  <button data-t="f-new" onclick="show('f-new')">新建参观弹窗</button>
+  <button data-t="s1-empty" onclick="show('s1-empty')">① 空态</button>
+  <button data-t="s1-done" onclick="show('s1-done')">① 全部识别完成</button>
+  <button data-t="s2-order" onclick="show('s2-order')">② 按拍摄顺序</button>
+  <button data-t="s2-noverify" onclick="show('s2-noverify')">② 无需核实</button>
+  <button data-t="s3-select" onclick="show('s3-select')">③ 素材选择弹窗</button>
+  <button data-t="s3-canvas" onclick="show('s3-canvas')">③ 画布视图</button>
+  <button data-t="s3-loading" onclick="show('s3-loading')">③ 生成中</button>
+</div>
+
+<!-- ============ 参观库首页 ============ -->
+<div class="frame hidden" id="f-lib">
+  <div class="lib-head">
+    <div>
+      <div class="app">MUSEUM MEMORY · AI 观展笔记</div>
+      <h1>参观库</h1>
+      <div class="sub">你的每一次参观都保存在这里 · 共 4 次参观</div>
+    </div>
+    <button class="lib-new" onclick="show('f-new')">+ 新建参观</button>
+  </div>
+  <div class="lib-body">
+    <div class="lib-filter">
+      <div class="lf on">全部</div>
+      <div class="lf">进行中</div>
+      <div class="lf">已完成</div>
+      <div class="lf">已导出</div>
+      <div class="lsearch">🔍 搜索博物馆 / 展品…</div>
+    </div>
+    <div class="vgrid">
+      <div class="vg" onclick="show('s3')">
+        <div class="cover"><div class="cnt">12 张</div></div>
+        <div class="vbody">
+          <div class="vt">British Museum</div>
+          <div class="vd">大英博物馆 · 伦敦 · 2024-06-12</div>
+          <div class="vs"><span class="badge done">笔记已完成</span><span class="vprog">4 个主题 · 已收藏 3 件</span></div>
+        </div>
+      </div>
+      <div class="vg" onclick="show('s2')">
+        <div class="cover"><div class="cnt">8 张</div></div>
+        <div class="vbody">
+          <div class="vt">Victoria &amp; Albert Museum</div>
+          <div class="vd">维多利亚与阿尔伯特博物馆 · 伦敦 · 2024-03-08</div>
+          <div class="vs"><span class="badge draft">整理中</span><span class="vprog">2 张待核实</span></div>
+        </div>
+      </div>
+      <div class="vg" onclick="show('s1')">
+        <div class="cover"><div class="cnt">15 张</div></div>
+        <div class="vbody">
+          <div class="vt">Tate Modern</div>
+          <div class="vd">泰特现代美术馆 · 伦敦 · 2023-11-20</div>
+          <div class="vs"><span class="badge exp">已导出 PDF</span><span class="vprog">识别中 9 / 15</span></div>
+        </div>
+      </div>
+      <div class="vg" onclick="show('s3')">
+        <div class="cover"><div class="cnt">6 张</div></div>
+        <div class="vbody">
+          <div class="vt">National Gallery</div>
+          <div class="vd">英国国家美术馆 · 伦敦 · 2023-09-02</div>
+          <div class="vs"><span class="badge done">笔记已完成</span><span class="vprog">3 个主题 · 已收藏 2 件</span></div>
+        </div>
+      </div>
+      <div class="vg newcard" onclick="show('f-new')">
+        <div class="plus">+</div>
+        <div>新建参观</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 新建参观弹窗（参观库背景 + overlay） ============ -->
+<div class="frame hidden" id="f-new">
+  <div class="lib-head">
+    <div>
+      <div class="app">MUSEUM MEMORY · AI 观展笔记</div>
+      <h1>参观库</h1>
+      <div class="sub">你的每一次参观都保存在这里 · 共 4 次参观</div>
+    </div>
+    <button class="lib-new">+ 新建参观</button>
+  </div>
+  <div class="lib-body">
+    <div class="lib-filter"><div class="lf on">全部</div><div class="lf">进行中</div><div class="lf">已完成</div><div class="lf">已导出</div><div class="lsearch">🔍 搜索博物馆 / 展品…</div></div>
+    <div class="vgrid">
+      <div class="vg"><div class="cover"><div class="cnt">12 张</div></div><div class="vbody"><div class="vt">British Museum</div><div class="vd">大英博物馆 · 伦敦 · 2024-06-12</div><div class="vs"><span class="badge done">笔记已完成</span></div></div></div>
+      <div class="vg"><div class="cover"><div class="cnt">8 张</div></div><div class="vbody"><div class="vt">Victoria &amp; Albert Museum</div><div class="vd">伦敦 · 2024-03-08</div><div class="vs"><span class="badge draft">整理中</span></div></div></div>
+      <div class="vg"><div class="cover"><div class="cnt">15 张</div></div><div class="vbody"><div class="vt">Tate Modern</div><div class="vd">伦敦 · 2023-11-20</div><div class="vs"><span class="badge exp">已导出 PDF</span></div></div></div>
+    </div>
+  </div>
+  <div class="overlay">
+    <div class="modal">
+      <div class="modal-h"><div class="modal-t">新建参观</div><div class="modal-x" onclick="show('f-lib')">✕</div></div>
+      <div class="modal-b">
+        <div class="field">
+          <label>展览 / 博物馆名称</label>
+          <div class="inp"><span class="ph">例如 British Museum · Egypt 特展</span></div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>地点</label>
+            <div class="inp"><span class="ph">伦敦 · Great Russell St</span></div>
+          </div>
+          <div class="field">
+            <label>参观日期</label>
+            <div class="inp"><span>2024-06-12</span><span style="color:var(--text-3);">📅</span></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>导入照片（可稍后在导入页添加）</label>
+          <div class="mini-drop">拖拽照片到此处，或 <b style="color:var(--text);">点击选择</b><br>支持从相册 / 文件夹批量导入</div>
+        </div>
+      </div>
+      <div class="modal-f">
+        <span class="lnote">创建后进入「① 导入」</span>
+        <button class="btn-sec" onclick="show('f-lib')">取消</button>
+        <button class="btn-pri" onclick="show('s1')">创建并导入 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 屏① 导入（默认：识别中） ============ -->
+<div class="frame" id="s1">
+  <div class="topbar">
+    <div class="crumb"><span style="cursor:pointer;" onclick="show('f-lib')">参观库</span> &gt; <b>British Museum · 新建参观</b></div>
+    <div class="top-acts"><div class="bg">Save Draft</div></div>
+  </div>
+  <div class="layout">
+    <div class="side">
+      <div class="lbl">ACTIVE VISIT</div><div class="vname">British Museum<br>2024-06-12</div>
+      <div class="nav on" onclick="show('s1')">Import</div><div class="nav" onclick="show('s2')">Review &amp; Organize</div><div class="nav" onclick="show('s3')">Memory Canvas</div><div class="nav" onclick="show('f-export')">Export</div><div class="nav" onclick="show('f-settings')">Settings</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow">STEP 1 · 导入</div>
+      <div class="h1">导入照片</div>
+      <div class="visitcard">
+        <div><div class="k">展览 / 博物馆</div><b>British Museum</b> ✎</div>
+        <div><div class="k">参观日期</div><b>2024-06-12</b> ✎</div>
+        <div><div class="k">已导入</div><b>12 张</b></div>
+      </div>
+      <div class="s1-tools">
+        <div class="cnt">取消勾选可排除不需要的照片</div>
+        <div class="viewtoggle">
+          <div class="vt on" id="vt-grid" onclick="s1view('grid')">▦ 图标</div>
+          <div class="vt" id="vt-list" onclick="s1view('list')">☰ 列表</div>
+        </div>
+      </div>
+      <div class="igrid" id="s1-grid">
+        <div class="icard"><div class="cb">✓</div><span class="stg done">✓</span><div class="im"></div><div class="m"><div class="fn">IMG_0412.JPG</div><div class="tm">Rosetta Stone · 10:34</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg done">✓</span><div class="im"></div><div class="m"><div class="fn">IMG_0424.JPG</div><div class="tm">Younger Memnon · 10:55</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg done">✓</span><div class="im"></div><div class="m"><div class="fn">IMG_0431.JPG</div><div class="tm">Lion Hunt · 11:10</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg done">✓</span><div class="im"></div><div class="m"><div class="fn">IMG_0447.JPG</div><div class="tm">Std. of Ur · 11:28</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg done">✓</span><div class="im"></div><div class="m"><div class="fn">IMG_0452.JPG</div><div class="tm">Oxus · 11:40</div></div></div>
+        <div class="icard off"><div class="cb">✓</div><span class="stg">已排除</span><div class="im"></div><div class="m"><div class="fn">IMG_0478.JPG</div><div class="tm">模糊 · 13:22</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg">△</span><div class="im"></div><div class="m"><div class="fn">IMG_0483.JPG</div><div class="tm">识别中 · 13:34</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg">?</span><div class="im"></div><div class="m"><div class="fn">IMG_0490.JPG</div><div class="tm">排队中 · 13:55</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg">?</span><div class="im"></div><div class="m"><div class="fn">IMG_0501.JPG</div><div class="tm">排队中 · 15:44</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg">?</span><div class="im"></div><div class="m"><div class="fn">IMG_0512.JPG</div><div class="tm">排队中 · 15:50</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg">?</span><div class="im"></div><div class="m"><div class="fn">IMG_0518.JPG</div><div class="tm">排队中 · 16:02</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg">?</span><div class="im"></div><div class="m"><div class="fn">IMG_0525.JPG</div><div class="tm">排队中 · 16:20</div></div></div>
+      </div>
+      <div class="ilist hidden" id="s1-list">
+        <div class="il-head"><div class="h1c">选择</div><div class="h3c">文件名 / 展品</div><div class="h4c">时间</div><div class="h5c">大小</div><div class="h6c">识别状态</div></div>
+        <div class="il-row"><div class="cb">✓</div><div class="th"></div><div class="c3">IMG_0412 · Rosetta Stone</div><div class="c4">10:34</div><div class="c5">4.2 MB</div><div class="c6 st-done">✓ 已识别</div></div>
+        <div class="il-row"><div class="cb">✓</div><div class="th"></div><div class="c3">IMG_0424 · Younger Memnon</div><div class="c4">10:55</div><div class="c5">5.1 MB</div><div class="c6 st-done">✓ 已识别</div></div>
+        <div class="il-row"><div class="cb">✓</div><div class="th"></div><div class="c3">IMG_0431 · Lion Hunt</div><div class="c4">11:10</div><div class="c5">4.7 MB</div><div class="c6 st-done">✓ 已识别</div></div>
+        <div class="il-row"><div class="cb">✓</div><div class="th"></div><div class="c3">IMG_0447 · Standard of Ur</div><div class="c4">11:28</div><div class="c5">2.9 MB</div><div class="c6 st-done">✓ 已识别</div></div>
+        <div class="il-row"><div class="cb">✓</div><div class="th"></div><div class="c3">IMG_0452 · Oxus Treasure</div><div class="c4">11:40</div><div class="c5">4.4 MB</div><div class="c6 st-done">✓ 已识别</div></div>
+        <div class="il-row off"><div class="cb">✓</div><div class="th"></div><div class="c3">IMG_0478 · （模糊）</div><div class="c4">13:22</div><div class="c5">3.5 MB</div><div class="c6 st-wait">已排除</div></div>
+        <div class="il-row"><div class="cb">✓</div><div class="th"></div><div class="c3">IMG_0483.JPG</div><div class="c4">13:34</div><div class="c5">4.0 MB</div><div class="c6 st-wait">△ 识别中…</div></div>
+        <div class="il-row"><div class="cb">✓</div><div class="th"></div><div class="c3">IMG_0490.JPG</div><div class="c4">13:55</div><div class="c5">5.3 MB</div><div class="c6 st-wait">? 排队中</div></div>
+        <div class="il-row"><div class="cb">✓</div><div class="th"></div><div class="c3">IMG_0501.JPG</div><div class="c4">15:44</div><div class="c5">4.8 MB</div><div class="c6 st-wait">? 排队中</div></div>
+        <div class="il-row"><div class="cb">✓</div><div class="th"></div><div class="c3">IMG_0512.JPG</div><div class="c4">15:50</div><div class="c5">3.8 MB</div><div class="c6 st-wait">? 排队中</div></div>
+      </div>
+      <div class="bottombar">
+        <div class="progress-wrap"><div class="pbar"><i></i></div><div class="ptxt">识别中 5 / 12 — 可先进入下一步，已识别的照片会陆续出现</div></div>
+        <button class="cta" onclick="show('s2')">进入 Review &amp; Organize →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 屏① 空态 ============ -->
+<div class="frame hidden" id="s1-empty">
+  <div class="topbar">
+    <div class="crumb"><span style="cursor:pointer;" onclick="show('f-lib')">参观库</span> &gt; <b>British Museum · 新建参观</b></div>
+    <div class="top-acts"><div class="bg">Save Draft</div></div>
+  </div>
+  <div class="layout">
+    <div class="side">
+      <div class="lbl">ACTIVE VISIT</div><div class="vname">British Museum<br>2024-06-12</div>
+      <div class="nav on" onclick="show('s1-empty')">Import</div><div class="nav" onclick="show('s2')">Review &amp; Organize</div><div class="nav" onclick="show('s3')">Memory Canvas</div><div class="nav" onclick="show('f-export')">Export</div><div class="nav" onclick="show('f-settings')">Settings</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow">STEP 1 · 导入</div>
+      <div class="h1">导入照片</div>
+      <div class="visitcard">
+        <div><div class="k">展览 / 博物馆</div><b>British Museum</b> ✎</div>
+        <div><div class="k">参观日期</div><b>2024-06-12</b> ✎</div>
+        <div><div class="k">已导入</div><b>0 张</b></div>
+      </div>
+      <div class="dropzone">
+        <div class="dzicon">⤓</div>
+        <div class="dzt">把参观时拍的照片拖到这里</div>
+        <div class="dzs">支持 JPG / PNG / HEIC · 可从相册或文件夹批量导入<br>导入后 AI 会自动识别每件展品与展签文字</div>
+        <div class="dzb">选择照片</div>
+        <div class="dzhint">还没有照片？也可以先建立空的参观，稍后再补。</div>
+      </div>
+      <div class="bottombar">
+        <div class="progress-wrap"><div class="pbar"><i style="width:0;"></i></div><div class="ptxt">尚未导入照片</div></div>
+        <button class="cta disabled">进入 Review &amp; Organize →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 屏① 全部识别完成 ============ -->
+<div class="frame hidden" id="s1-done">
+  <div class="topbar">
+    <div class="crumb"><span style="cursor:pointer;" onclick="show('f-lib')">参观库</span> &gt; <b>British Museum · 新建参观</b></div>
+    <div class="top-acts"><div class="bg">Save Draft</div></div>
+  </div>
+  <div class="layout">
+    <div class="side">
+      <div class="lbl">ACTIVE VISIT</div><div class="vname">British Museum<br>2024-06-12</div>
+      <div class="nav on" onclick="show('s1-done')">Import</div><div class="nav" onclick="show('s2')">Review &amp; Organize</div><div class="nav" onclick="show('s3')">Memory Canvas</div><div class="nav" onclick="show('f-export')">Export</div><div class="nav" onclick="show('f-settings')">Settings</div>
+    </div>
+    <div class="main">
+      <div class="eyebrow">STEP 1 · 导入</div>
+      <div class="h1">导入照片</div>
+      <div class="visitcard">
+        <div><div class="k">展览 / 博物馆</div><b>British Museum</b> ✎</div>
+        <div><div class="k">参观日期</div><b>2024-06-12</b> ✎</div>
+        <div><div class="k">已导入</div><b>12 张</b></div>
+        <div><div class="k">识别结果</div><b class="st-done">11 已识别 · 1 排除</b></div>
+      </div>
+      <div class="s1-tools">
+        <div class="cnt">全部识别完成 · 取消勾选可排除不需要的照片</div>
+        <div class="viewtoggle"><div class="vt on">▦ 图标</div><div class="vt">☰ 列表</div></div>
+      </div>
+      <div class="igrid">
+        <div class="icard"><div class="cb">✓</div><span class="stg done">✓</span><div class="im"></div><div class="m"><div class="fn">Rosetta Stone</div><div class="tm">Room 4 · 10:34</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg done">✓</span><div class="im"></div><div class="m"><div class="fn">Younger Memnon</div><div class="tm">Room 4 · 10:55</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg done">✓</span><div class="im"></div><div class="m"><div class="fn">Lion Hunt</div><div class="tm">Room 10 · 11:10</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg done">✓</span><div class="im"></div><div class="m"><div class="fn">Standard of Ur</div><div class="tm">Room 56 · 11:28</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg done">✓</span><div class="im"></div><div class="m"><div class="fn">Oxus Treasure</div><div class="tm">Room 52 · 11:40</div></div></div>
+        <div class="icard off"><div class="cb">✓</div><span class="stg">已排除</span><div class="im"></div><div class="m"><div class="fn">IMG_0478.JPG</div><div class="tm">模糊 · 13:22</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg done">✓</span><div class="im"></div><div class="m"><div class="fn">Sutton Hoo Helmet</div><div class="tm">Room 41 · 13:34</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg done">✓</span><div class="im"></div><div class="m"><div class="fn">Lewis Chessmen</div><div class="tm">Room 40 · 13:55</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg done">✓</span><div class="im"></div><div class="m"><div class="fn">Portland Vase</div><div class="tm">Room 70 · 15:44</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg done">✓</span><div class="im"></div><div class="m"><div class="fn">Hoa Hakananai'a</div><div class="tm">Room 24 · 15:50</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg done">✓</span><div class="im"></div><div class="m"><div class="fn">Parthenon Frieze</div><div class="tm">Room 18 · 16:02</div></div></div>
+        <div class="icard"><div class="cb">✓</div><span class="stg done">✓</span><div class="im"></div><div class="m"><div class="fn">Mildenhall Treasure</div><div class="tm">Room 49 · 16:20</div></div></div>
+      </div>
+      <div class="bottombar">
+        <div class="progress-wrap"><div class="pbar"><i style="width:100%;"></i></div><div class="ptxt st-done">✓ 全部 12 张识别完成（11 已识别，1 已排除）</div></div>
+        <button class="cta" onclick="show('s2')">进入 Review &amp; Organize →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 屏② 双栏（按主题） ============ -->
+<div class="frame hidden" id="s2">
+  <div class="topbar">
+    <div class="crumb"><span style="cursor:pointer;" onclick="show('f-lib')">参观库</span> &gt; British Museum &gt; <b>整理与分类</b></div>
+    <div class="top-acts"><div class="bg">Save Draft</div><div class="bd" onclick="show('f-export')">Export ▾</div></div>
+  </div>
+  <div class="layout">
+    <div class="side">
+      <div class="lbl">ACTIVE VISIT</div><div class="vname">British Museum<br>2024-06-12</div>
+      <div class="nav" onclick="show('s1')">Import</div><div class="nav on" onclick="show('s2')">Review &amp; Organize</div><div class="nav" onclick="show('s3')">Memory Canvas</div><div class="nav" onclick="show('f-export')">Export</div><div class="nav" onclick="show('f-settings')">Settings</div>
+    </div>
+    <div class="s2-main">
+      <div class="eyebrow">STEP 2 · Review &amp; Organize · 整理与分类</div>
+      <div class="dimbar">
+        <span class="dl">分组维度:</span>
+        <div class="dim on" onclick="show('s2')">按主题</div><div class="dim" onclick="show('s2-order')">按拍摄顺序</div><div class="dim" onclick="show('s2-order')">按朝代</div><div class="dim" onclick="show('s2-order')">按展厅</div>
+        <div class="verifypill">2 张照片待确认</div>
+      </div>
+      <div class="cols">
+        <div class="col-left">
+          <div class="ggroup">
+            <div class="ghead"><div class="gtitle">文字与记录</div><div class="gcount">(1)</div></div>
+            <div class="grid">
+              <div class="pc sel"><div class="heart on">♥</div><div class="img"></div><div class="meta"><div class="nm">Rosetta Stone</div><div class="cf">98% · Room 4</div></div></div>
+            </div>
+          </div>
+          <div class="ggroup">
+            <div class="ghead"><div class="gtitle">战士与权力象征</div><div class="gcount">(3)</div></div>
+            <div class="grid">
+              <div class="pc"><div class="heart on">♥</div><div class="img"></div><div class="meta"><div class="nm">Sutton Hoo Helmet</div><div class="cf">91% · Room 41</div></div></div>
+              <div class="pc"><div class="heart">♡</div><div class="img"></div><div class="meta"><div class="nm">Lewis Chessmen</div><div class="cf">94% · Room 40</div></div></div>
+              <div class="pc"><div class="heart">♡</div><div class="img"></div><div class="meta"><div class="nm">Mildenhall Treasure</div><div class="cf">79% · Room 49</div></div></div>
+            </div>
+          </div>
+          <div class="ggroup">
+            <div class="ghead"><div class="gtitle">人像与叙事雕塑</div><div class="gcount">(2)</div></div>
+            <div class="grid">
+              <div class="pc"><div class="heart">♡</div><div class="img"></div><div class="meta"><div class="nm">Hoa Hakananai'a</div><div class="cf">87% · Room 24</div></div></div>
+              <div class="pc"><div class="heart">♡</div><div class="img"></div><div class="meta"><div class="nm">Parthenon Frieze</div><div class="cf">88% · Room 18</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-right">
+          <div class="rh">需核实照片 <span class="gcount">(2)</span> <span class="i">i</span></div>
+          <div class="rsub">置信度较低，AI 不确定识别是否正确，请你确认</div>
+          <div class="vitem">
+            <div class="vimg"></div>
+            <div class="vbody">
+              <div class="vname">Assyrian Lion Hunt <span class="vq">?</span></div>
+              <div class="vconf">45% 匹配度</div>
+              <div class="vacts"><div class="vb pri">确认</div><div class="vb sec">换一个</div><div class="vb sec">手动搜索</div></div>
+            </div>
+          </div>
+          <div class="vitem">
+            <div class="vimg"></div>
+            <div class="vbody">
+              <div class="vname">Unknown Vessel <span class="vq">?</span></div>
+              <div class="vconf">39% 匹配度</div>
+              <div class="vacts"><div class="vb pri">确认</div><div class="vb sec">换一个</div><div class="vb sec">手动搜索</div></div>
+            </div>
+          </div>
+          <div class="vfoot">确认后 AI 会重新建议其分组归属</div>
+        </div>
+      </div>
+      <div class="s2-bottom">
+        <span class="hint">将按「主题」分组生成 Memory Canvas 草稿</span>
+        <button class="cta" onclick="show('s3-select')">生成 Memory Canvas →</button>
+      </div>
+    </div>
+    <div class="insp">
+      <div class="sec">
+        <div class="sh"><span>Context Inspector</span><span class="chip conf">CONFIRMED</span></div>
+        <div class="obj">Rosetta Stone　<span style="color:#C0392B;font-size:13px;">♥</span></div>
+        <div class="fm">IMG_0412.JPG · 拍摄于 2024-06-12 10:34</div>
+      </div>
+      <div class="sec">
+        <div class="sh"><span>MUSEUM LABEL (OCR)</span><span class="chip ml">Museum label</span></div>
+        <div class="ibox ocr">DECREE OF THE PRIESTS<br>PTOLEMY V EPIPHANES<br>MEMPHIS, EGYPT · 196 BCE</div>
+      </div>
+      <div class="sec">
+        <div class="sh"><span>AI 解读</span><span class="chip conf">98% Confidence</span></div>
+        <div class="ibox"><span class="chip as">AI summary</span><br>花岗闪长岩石碑，公元前196年。铭文以三种文字书写：象形文字、世俗体、古希腊文。</div>
+        <div class="ibox aiseg"><span class="chip ai">AI inference</span><br>三种文字并列或与"多语言的行政需求"有关 — 推断内容，未经馆方核实。</div>
+      </div>
+      <div class="sec refl">
+        <div class="sh"><span>✎ 加入反思</span><span class="chip mm">My memory</span></div>
+        <textarea placeholder="当时为什么拍下它？最先注意到的细节是什么？"></textarea>
+        <button class="savebtn">保存反思</button>
+      </div>
+      <div class="acts"><div class="a1">✓ Accept</div><div class="a2">✎ Edit</div><div class="a2">✕ Ignore</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 屏② 按拍摄顺序 ============ -->
+<div class="frame hidden" id="s2-order">
+  <div class="topbar">
+    <div class="crumb"><span style="cursor:pointer;" onclick="show('f-lib')">参观库</span> &gt; British Museum &gt; <b>整理与分类</b></div>
+    <div class="top-acts"><div class="bg">Save Draft</div><div class="bd" onclick="show('f-export')">Export ▾</div></div>
+  </div>
+  <div class="layout">
+    <div class="side">
+      <div class="lbl">ACTIVE VISIT</div><div class="vname">British Museum<br>2024-06-12</div>
+      <div class="nav" onclick="show('s1')">Import</div><div class="nav on" onclick="show('s2-order')">Review &amp; Organize</div><div class="nav" onclick="show('s3')">Memory Canvas</div><div class="nav" onclick="show('f-export')">Export</div><div class="nav" onclick="show('f-settings')">Settings</div>
+    </div>
+    <div class="s2-main">
+      <div class="eyebrow">STEP 2 · Review &amp; Organize · 整理与分类</div>
+      <div class="dimbar">
+        <span class="dl">分组维度:</span>
+        <div class="dim" onclick="show('s2')">按主题</div><div class="dim on" onclick="show('s2-order')">按拍摄顺序</div><div class="dim" onclick="show('s2-order')">按朝代</div><div class="dim" onclick="show('s2-order')">按展厅</div>
+        <div class="verifypill">2 张照片待确认</div>
+      </div>
+      <div class="cols">
+        <div class="col-left">
+          <div class="ggroup">
+            <div class="ghead"><div class="gtitle">上午 · 10:00–11:30</div><div class="gcount">(4)</div></div>
+            <div class="grid">
+              <div class="pc sel"><div class="heart on">♥</div><div class="img"></div><div class="meta"><div class="nm">Rosetta Stone</div><div class="cf">10:34 · Room 4</div></div></div>
+              <div class="pc"><div class="heart">♡</div><div class="img"></div><div class="meta"><div class="nm">Younger Memnon</div><div class="cf">10:55 · Room 4</div></div></div>
+              <div class="pc"><div class="heart">♡</div><div class="img"></div><div class="meta"><div class="nm">Standard of Ur</div><div class="cf">11:28 · Room 56</div></div></div>
+              <div class="pc"><div class="heart">♡</div><div class="img"></div><div class="meta"><div class="nm">Oxus Treasure</div><div class="cf">11:40 · Room 52</div></div></div>
+            </div>
+          </div>
+          <div class="ggroup">
+            <div class="ghead"><div class="gtitle">中午 · 13:30–14:00</div><div class="gcount">(2)</div></div>
+            <div class="grid">
+              <div class="pc"><div class="heart on">♥</div><div class="img"></div><div class="meta"><div class="nm">Sutton Hoo Helmet</div><div class="cf">13:34 · Room 41</div></div></div>
+              <div class="pc"><div class="heart">♡</div><div class="img"></div><div class="meta"><div class="nm">Lewis Chessmen</div><div class="cf">13:55 · Room 40</div></div></div>
+            </div>
+          </div>
+          <div class="ggroup">
+            <div class="ghead"><div class="gtitle">下午 · 15:30–16:30</div><div class="gcount">(4)</div></div>
+            <div class="grid">
+              <div class="pc"><div class="heart on">♥</div><div class="img"></div><div class="meta"><div class="nm">Portland Vase</div><div class="cf">15:44 · Room 70</div></div></div>
+              <div class="pc"><div class="heart">♡</div><div class="img"></div><div class="meta"><div class="nm">Hoa Hakananai'a</div><div class="cf">15:50 · Room 24</div></div></div>
+              <div class="pc"><div class="heart">♡</div><div class="img"></div><div class="meta"><div class="nm">Parthenon Frieze</div><div class="cf">16:02 · Room 18</div></div></div>
+              <div class="pc"><div class="heart">♡</div><div class="img"></div><div class="meta"><div class="nm">Mildenhall Treasure</div><div class="cf">16:20 · Room 49</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-right">
+          <div class="rh">需核实照片 <span class="gcount">(2)</span> <span class="i">i</span></div>
+          <div class="rsub">与分组维度无关，始终在此单独列出待确认照片</div>
+          <div class="vitem">
+            <div class="vimg"></div>
+            <div class="vbody"><div class="vname">Assyrian Lion Hunt <span class="vq">?</span></div><div class="vconf">45% 匹配度 · 拍摄于 11:10</div><div class="vacts"><div class="vb pri">确认</div><div class="vb sec">换一个</div><div class="vb sec">手动搜索</div></div></div>
+          </div>
+          <div class="vitem">
+            <div class="vimg"></div>
+            <div class="vbody"><div class="vname">Unknown Vessel <span class="vq">?</span></div><div class="vconf">39% 匹配度 · 拍摄于 16:05</div><div class="vacts"><div class="vb pri">确认</div><div class="vb sec">换一个</div><div class="vb sec">手动搜索</div></div></div>
+          </div>
+          <div class="vfoot">确认后照片会归入对应的时间段</div>
+        </div>
+      </div>
+      <div class="s2-bottom">
+        <span class="hint">将按「拍摄顺序」分节生成 Memory Canvas 草稿</span>
+        <button class="cta" onclick="show('s3-select')">生成 Memory Canvas →</button>
+      </div>
+    </div>
+    <div class="insp">
+      <div class="sec">
+        <div class="sh"><span>Context Inspector</span><span class="chip conf">CONFIRMED</span></div>
+        <div class="obj">Portland Vase　<span style="color:#C0392B;font-size:13px;">♥</span></div>
+        <div class="fm">IMG_0501.JPG · 拍摄于 2024-06-12 15:44</div>
+      </div>
+      <div class="sec">
+        <div class="sh"><span>MUSEUM LABEL (OCR)</span><span class="chip ml">Museum label</span></div>
+        <div class="ibox ocr">THE PORTLAND VASE<br>ROMAN CAMEO GLASS<br>AD 1–25</div>
+      </div>
+      <div class="sec">
+        <div class="sh"><span>AI 解读</span><span class="chip conf">92% Confidence</span></div>
+        <div class="ibox"><span class="chip as">AI summary</span><br>罗马浮雕玻璃器，深蓝底上以白色玻璃雕出神话人物场景，约公元 1–25 年。</div>
+        <div class="ibox aiseg"><span class="chip ai">AI inference</span><br>画面或表现「珀琉斯与忒提斯」的神话主题 — 推断内容，未经馆方核实。</div>
+      </div>
+      <div class="sec refl">
+        <div class="sh"><span>✎ 加入反思</span><span class="chip mm">My memory</span></div>
+        <textarea placeholder="当时为什么拍下它？最先注意到的细节是什么？"></textarea>
+        <button class="savebtn">保存反思</button>
+      </div>
+      <div class="acts"><div class="a1">✓ Accept</div><div class="a2">✎ Edit</div><div class="a2">✕ Ignore</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 屏② 无需核实 ============ -->
+<div class="frame hidden" id="s2-noverify">
+  <div class="topbar">
+    <div class="crumb"><span style="cursor:pointer;" onclick="show('f-lib')">参观库</span> &gt; British Museum &gt; <b>整理与分类</b></div>
+    <div class="top-acts"><div class="bg">Save Draft</div><div class="bd" onclick="show('f-export')">Export ▾</div></div>
+  </div>
+  <div class="layout">
+    <div class="side">
+      <div class="lbl">ACTIVE VISIT</div><div class="vname">British Museum<br>2024-06-12</div>
+      <div class="nav" onclick="show('s1')">Import</div><div class="nav on" onclick="show('s2-noverify')">Review &amp; Organize</div><div class="nav" onclick="show('s3')">Memory Canvas</div><div class="nav" onclick="show('f-export')">Export</div><div class="nav" onclick="show('f-settings')">Settings</div>
+    </div>
+    <div class="s2-main">
+      <div class="eyebrow">STEP 2 · Review &amp; Organize · 整理与分类</div>
+      <div class="dimbar">
+        <span class="dl">分组维度:</span>
+        <div class="dim on" onclick="show('s2-noverify')">按主题</div><div class="dim" onclick="show('s2-order')">按拍摄顺序</div><div class="dim" onclick="show('s2-order')">按朝代</div><div class="dim" onclick="show('s2-order')">按展厅</div>
+        <div class="verifypill clear">✓ 全部已确认</div>
+      </div>
+      <div class="cols">
+        <div class="col-left">
+          <div class="ggroup">
+            <div class="ghead"><div class="gtitle">文字与记录</div><div class="gcount">(2)</div></div>
+            <div class="grid">
+              <div class="pc sel"><div class="heart on">♥</div><div class="img"></div><div class="meta"><div class="nm">Rosetta Stone</div><div class="cf">98% · Room 4</div></div></div>
+              <div class="pc"><div class="heart">♡</div><div class="img"></div><div class="meta"><div class="nm">Standard of Ur</div><div class="cf">95% · Room 56</div></div></div>
+            </div>
+          </div>
+          <div class="ggroup">
+            <div class="ghead"><div class="gtitle">战士与权力象征</div><div class="gcount">(3)</div></div>
+            <div class="grid">
+              <div class="pc"><div class="heart on">♥</div><div class="img"></div><div class="meta"><div class="nm">Sutton Hoo Helmet</div><div class="cf">91% · Room 41</div></div></div>
+              <div class="pc"><div class="heart">♡</div><div class="img"></div><div class="meta"><div class="nm">Lewis Chessmen</div><div class="cf">94% · Room 40</div></div></div>
+              <div class="pc"><div class="heart">♡</div><div class="img"></div><div class="meta"><div class="nm">Assyrian Lion Hunt</div><div class="cf">96% · Room 10</div></div></div>
+            </div>
+          </div>
+          <div class="ggroup">
+            <div class="ghead"><div class="gtitle">人像与叙事雕塑</div><div class="gcount">(2)</div></div>
+            <div class="grid">
+              <div class="pc"><div class="heart">♡</div><div class="img"></div><div class="meta"><div class="nm">Hoa Hakananai'a</div><div class="cf">89% · Room 24</div></div></div>
+              <div class="pc"><div class="heart">♡</div><div class="img"></div><div class="meta"><div class="nm">Parthenon Frieze</div><div class="cf">90% · Room 18</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-right">
+          <div class="rh">需核实照片 <span class="gcount">(0)</span> <span class="i">i</span></div>
+          <div class="rsub">AI 已高置信识别全部照片，无需你介入</div>
+          <div class="verify-empty">
+            <div class="vecheck">✓</div>
+            <div class="vet">全部照片已确认</div>
+            <div class="ves">没有需要核实的照片。<br>可直接生成 Memory Canvas，或回到分组继续调整。</div>
+          </div>
+        </div>
+      </div>
+      <div class="s2-bottom">
+        <span class="hint">全部已确认 · 将按「主题」分组生成草稿</span>
+        <button class="cta" onclick="show('s3-select')">生成 Memory Canvas →</button>
+      </div>
+    </div>
+    <div class="insp">
+      <div class="sec">
+        <div class="sh"><span>Context Inspector</span><span class="chip conf">CONFIRMED</span></div>
+        <div class="obj">Rosetta Stone　<span style="color:#C0392B;font-size:13px;">♥</span></div>
+        <div class="fm">IMG_0412.JPG · 拍摄于 2024-06-12 10:34</div>
+      </div>
+      <div class="sec">
+        <div class="sh"><span>MUSEUM LABEL (OCR)</span><span class="chip ml">Museum label</span></div>
+        <div class="ibox ocr">DECREE OF THE PRIESTS<br>PTOLEMY V EPIPHANES<br>MEMPHIS, EGYPT · 196 BCE</div>
+      </div>
+      <div class="sec">
+        <div class="sh"><span>AI 解读</span><span class="chip conf">98% Confidence</span></div>
+        <div class="ibox"><span class="chip as">AI summary</span><br>花岗闪长岩石碑，公元前196年。铭文以三种文字书写：象形文字、世俗体、古希腊文。</div>
+        <div class="ibox aiseg"><span class="chip ai">AI inference</span><br>三种文字并列或与"多语言的行政需求"有关 — 推断内容，未经馆方核实。</div>
+      </div>
+      <div class="sec refl">
+        <div class="sh"><span>✎ 加入反思</span><span class="chip mm">My memory</span></div>
+        <textarea placeholder="当时为什么拍下它？最先注意到的细节是什么？"></textarea>
+        <button class="savebtn">保存反思</button>
+      </div>
+      <div class="acts"><div class="a1">✓ Accept</div><div class="a2">✎ Edit</div><div class="a2">✕ Ignore</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 屏③ 笔记视图（已生成） ============ -->
+<div class="frame hidden" id="s3">
+  <div class="topbar">
+    <div class="crumb"><span style="cursor:pointer;" onclick="show('f-lib')">参观库</span> &gt; British Museum &gt; <b>Memory Canvas</b></div>
+    <div class="top-acts"><div class="bg" onclick="show('s3-loading')">↺ 重新生成</div><div class="bg">Save Draft</div><div class="bd" onclick="show('f-export')">Export ▾</div></div>
+  </div>
+  <div class="layout">
+    <div class="side">
+      <div class="lbl">ACTIVE VISIT</div><div class="vname">British Museum<br>2024-06-12</div>
+      <div class="nav" onclick="show('s1')">Import</div><div class="nav" onclick="show('s2')">Review &amp; Organize</div><div class="nav on" onclick="show('s3')">Memory Canvas</div><div class="nav" onclick="show('f-export')">Export</div><div class="nav" onclick="show('f-settings')">Settings</div>
+    </div>
+    <div class="s3-main">
+      <div class="s3-tool">
+        <span class="eb">STEP 3</span>
+        <div class="s3-title">大英博物馆一日 ✎</div>
+        <div class="s3-tabs"><div class="s3-tab on" onclick="show('s3')">笔记视图</div><div class="s3-tab" onclick="show('s3-canvas')">画布视图</div></div>
+        <div class="s3-tpl">按「主题」分节生成 · 来自你在上一步的选择</div>
+      </div>
+      <div class="doc">
+        <div class="dd">2024.06.12 · British Museum</div>
+        <h2>从一块石碑开始的下午</h2>
+        <p class="lead">这一次，我从记录文字的石碑出发，走过战士的头盔与棋子。<span style="color:var(--text-3);font-size:11px;"> ✎</span></p>
+        <h3>文字与记录</h3>
+        <div class="docphotos">
+          <div class="dph"><div class="im"></div><div class="cap">Rosetta Stone · Room 4</div></div>
+        </div>
+        <div class="block mine">
+          <span class="tag chip mm">我的文字</span>
+          <span class="ops">✎ · ⠿ · ✕</span>
+          三种文字刻在同一块石头上——站在它面前时，最先想到的是"记录"这件事本身有多古老。
+        </div>
+        <div class="block aigen">
+          <span class="tag chip ai">AI 生成 · 可删</span>
+          铭文内容是公元前196年祭司集团为托勒密五世颁布的诏书，三种文字对应不同的读者群体。
+        </div>
+        <h3>战士与权力象征</h3>
+        <div class="docphotos">
+          <div class="dph"><div class="im"></div><div class="cap">Sutton Hoo Helmet · Room 41</div></div>
+          <div class="dph"><div class="im"></div><div class="cap">Lewis Chessmen · Room 40</div></div>
+        </div>
+        <div class="block mine">
+          <span class="tag chip mm">我的文字</span>
+          那顶头盔的青铜眉骨，让我想起严肃的长辈照片。
+        </div>
+        <div class="addtext">+ 添加文字或感想…</div>
+        <div class="addimg">🖼 添加图片 — 从本次参观的照片中选择，或上传</div>
+      </div>
+    </div>
+    <div class="chat">
+      <div class="chat-h">AI 反思对话</div>
+      <div class="chat-b">
+        <div class="msg ai">
+          <div class="who">AI · 基于你的 ♥ 收藏</div>
+          <div class="bub">你收藏了 Sutton Hoo 头盔——最先吸引你的是哪个细节？</div>
+        </div>
+        <div class="msg me">
+          <div class="who">我</div>
+          <div class="bub">眉骨的弧线。有一种沉默的威严，更像一个人而不是物件。</div>
+          <div class="ops"><button class="mop">存为我的文字</button></div>
+        </div>
+        <div class="msg ai">
+          <div class="who">AI</div>
+          <div class="bub">"更像一个人"——它和你在 Rosetta Stone 前想到的"记录"，是否都指向某种跨越时间的在场感？</div>
+          <div class="ops"><button class="mop">插入笔记</button><button class="mop ghost">忽略</button></div>
+        </div>
+      </div>
+      <div class="chat-in"><div class="box">输入你的想法…（对话不会自动写入笔记）</div><div class="send">→</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 屏③ 素材选择弹窗（生成前） ============ -->
+<div class="frame hidden" id="s3-select">
+  <div class="topbar">
+    <div class="crumb"><span style="cursor:pointer;" onclick="show('f-lib')">参观库</span> &gt; British Museum &gt; <b>生成 Memory Canvas</b></div>
+    <div class="top-acts"><div class="bg">Save Draft</div></div>
+  </div>
+  <div class="layout">
+    <div class="side">
+      <div class="lbl">ACTIVE VISIT</div><div class="vname">British Museum<br>2024-06-12</div>
+      <div class="nav" onclick="show('s1')">Import</div><div class="nav" onclick="show('s2')">Review &amp; Organize</div><div class="nav on" onclick="show('s3-select')">Memory Canvas</div><div class="nav" onclick="show('f-export')">Export</div><div class="nav" onclick="show('f-settings')">Settings</div>
+    </div>
+    <div class="s3-main" style="opacity:.5;pointer-events:none;">
+      <div class="s3-tool"><span class="eb">STEP 3</span><div class="s3-title">大英博物馆一日</div><div class="s3-tabs"><div class="s3-tab on">笔记视图</div><div class="s3-tab">画布视图</div></div></div>
+      <div class="doc"><div class="dd">2024.06.12 · British Museum</div><h2>准备生成…</h2></div>
+    </div>
+  </div>
+  <div class="overlay">
+    <div class="modal wide">
+      <div class="modal-h"><div class="modal-t">选择用于生成的素材</div><div class="modal-x" onclick="show('s2')">✕</div></div>
+      <div class="modal-b">
+        <div class="field" style="margin-bottom:12px;">
+          <label>分节依据</label>
+          <div class="inp"><span>按主题（4 组）</span><span style="color:var(--text-3);">▾</span></div>
+        </div>
+        <label style="display:block;font-size:11px;color:var(--text-3);margin-bottom:8px;">选择要写入笔记的照片（默认全选，已排除的不出现）</label>
+        <div class="selgroup">
+          <div class="sgh"><span class="ck on">✓</span>文字与记录 <span class="sgc">已选 1 / 1</span></div>
+          <div class="selphotos">
+            <div class="selp"><div class="spcb">✓</div><div class="spim"></div><div class="spn">Rosetta Stone</div></div>
+          </div>
+        </div>
+        <div class="selgroup">
+          <div class="sgh"><span class="ck on">✓</span>战士与权力象征 <span class="sgc">已选 2 / 3</span></div>
+          <div class="selphotos">
+            <div class="selp"><div class="spcb">✓</div><div class="spim"></div><div class="spn">Sutton Hoo</div></div>
+            <div class="selp"><div class="spcb">✓</div><div class="spim"></div><div class="spn">Lewis Chessmen</div></div>
+            <div class="selp off"><div class="spcb">✓</div><div class="spim"></div><div class="spn">Mildenhall</div></div>
+          </div>
+        </div>
+        <div class="selgroup">
+          <div class="sgh"><span class="ck on">✓</span>人像与叙事雕塑 <span class="sgc">已选 2 / 2</span></div>
+          <div class="selphotos">
+            <div class="selp"><div class="spcb">✓</div><div class="spim"></div><div class="spn">Hoa Hakananai'a</div></div>
+            <div class="selp"><div class="spcb">✓</div><div class="spim"></div><div class="spn">Parthenon</div></div>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border);border-radius:9px;padding:4px 14px;margin-top:4px;">
+          <div class="optrow">
+            <div><div class="ot">写入我的反思笔记 <span class="chip mm">My memory</span></div><div class="os">已保存的 2 条反思会作为「我的文字」放入对应段落</div></div>
+            <div class="tg on"></div>
+          </div>
+          <div class="optrow">
+            <div><div class="ot">生成 AI 说明文字 <span class="chip as">AI summary</span></div><div class="os">为每个主题生成一段客观说明，可单独删除</div></div>
+            <div class="tg on"></div>
+          </div>
+          <div class="optrow">
+            <div><div class="ot">包含 AI 推断内容 <span class="chip ai">AI inference</span></div><div class="os">加入 AI 的联想与推测（会以虚线标注，未经馆方核实）</div></div>
+            <div class="tg"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-f">
+        <span class="lnote">共 5 张照片 · 2 条反思将写入</span>
+        <button class="btn-sec" onclick="show('s2')">返回整理</button>
+        <button class="btn-pri" onclick="show('s3-loading')">开始生成 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 屏③ 生成中（骨架屏） ============ -->
+<div class="frame hidden" id="s3-loading">
+  <div class="topbar">
+    <div class="crumb"><span style="cursor:pointer;" onclick="show('f-lib')">参观库</span> &gt; British Museum &gt; <b>Memory Canvas</b></div>
+    <div class="top-acts"><div class="bg">取消</div></div>
+  </div>
+  <div class="layout">
+    <div class="side">
+      <div class="lbl">ACTIVE VISIT</div><div class="vname">British Museum<br>2024-06-12</div>
+      <div class="nav" onclick="show('s1')">Import</div><div class="nav" onclick="show('s2')">Review &amp; Organize</div><div class="nav on" onclick="show('s3-loading')">Memory Canvas</div><div class="nav" onclick="show('f-export')">Export</div><div class="nav" onclick="show('f-settings')">Settings</div>
+    </div>
+    <div class="s3-main">
+      <div class="s3-tool">
+        <span class="eb">STEP 3</span>
+        <div class="s3-title" style="color:var(--text-3);">正在生成笔记…</div>
+        <div class="s3-tabs"><div class="s3-tab on">笔记视图</div><div class="s3-tab">画布视图</div></div>
+        <div class="s3-tpl">按「主题」分节 · 5 张照片 · 2 条反思</div>
+      </div>
+      <div class="doc">
+        <div class="skel genline" style="width:40%;height:9px;"></div>
+        <div class="skel" style="width:70%;height:22px;margin:8px 0 16px;"></div>
+        <div class="gennote">
+          <div class="genspin"></div>
+          <div class="gentxt">AI 正在整理你的观展笔记…</div>
+          <div class="gensub">正在为「战士与权力象征」编写说明文字（2 / 4）</div>
+        </div>
+        <div class="skel" style="width:35%;height:15px;margin:6px 0 12px;"></div>
+        <div style="display:flex;gap:10px;margin-bottom:14px;"><div class="skel" style="flex:1;height:96px;"></div><div class="skel" style="flex:1;height:96px;"></div></div>
+        <div class="skel genline"></div>
+        <div class="skel genline" style="width:92%;"></div>
+        <div class="skel genline" style="width:78%;"></div>
+        <div class="skel" style="width:30%;height:15px;margin:22px 0 12px;"></div>
+        <div class="skel genline"></div>
+        <div class="skel genline" style="width:88%;"></div>
+        <div class="skel genline" style="width:64%;"></div>
+      </div>
+    </div>
+    <div class="chat">
+      <div class="chat-h">AI 反思对话</div>
+      <div class="chat-b">
+        <div class="gennote" style="margin:auto 0;">
+          <div class="genspin"></div>
+          <div class="gensub" style="text-align:center;line-height:1.6;">笔记生成后，<br>这里会根据你的收藏发起提问</div>
+        </div>
+      </div>
+      <div class="chat-in"><div class="box" style="color:var(--text-3);">生成完成后可对话…</div><div class="send" style="opacity:.4;">→</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 屏③ 画布视图 ============ -->
+<div class="frame hidden" id="s3-canvas">
+  <div class="topbar">
+    <div class="crumb"><span style="cursor:pointer;" onclick="show('f-lib')">参观库</span> &gt; British Museum &gt; <b>Memory Canvas</b></div>
+    <div class="top-acts"><div class="bg" onclick="show('s3-loading')">↺ 重新生成</div><div class="bg">Save Draft</div><div class="bd" onclick="show('f-export')">Export ▾</div></div>
+  </div>
+  <div class="layout">
+    <div class="side">
+      <div class="lbl">ACTIVE VISIT</div><div class="vname">British Museum<br>2024-06-12</div>
+      <div class="nav" onclick="show('s1')">Import</div><div class="nav" onclick="show('s2')">Review &amp; Organize</div><div class="nav on" onclick="show('s3-canvas')">Memory Canvas</div><div class="nav" onclick="show('f-export')">Export</div><div class="nav" onclick="show('f-settings')">Settings</div>
+    </div>
+    <div class="s3-main">
+      <div class="s3-tool">
+        <span class="eb">STEP 3</span>
+        <div class="s3-title">大英博物馆一日 ✎</div>
+        <div class="s3-tabs"><div class="s3-tab" onclick="show('s3')">笔记视图</div><div class="s3-tab on" onclick="show('s3-canvas')">画布视图</div></div>
+        <div class="s3-tpl">自由拖拽排布 · 按主题聚类</div>
+      </div>
+      <div class="board">
+        <!-- 主题标签 -->
+        <div class="clabel" style="left:40px;top:26px;">文字与记录</div>
+        <div class="clabel" style="left:430px;top:26px;">战士与权力象征</div>
+        <div class="clabel" style="left:150px;top:320px;">人像与叙事雕塑</div>
+
+        <!-- 连接线（示意） -->
+        <div class="conn" style="left:120px;top:150px;width:120px;transform:rotate(20deg);"></div>
+        <div class="conn" style="left:520px;top:150px;width:90px;"></div>
+
+        <!-- 文字与记录 -->
+        <div class="node" style="left:40px;top:60px;"><span class="nheart">♥</span><div class="nimg"></div><div class="ntitle">Rosetta Stone</div><div class="nmeta">Room 4 · 196 BCE</div></div>
+        <div class="note-node" style="left:60px;top:216px;"><div class="ntag"><span class="chip mm">我的文字</span></div>三种文字刻在同一块石头上——想到"记录"本身有多古老。</div>
+
+        <!-- 战士与权力象征 -->
+        <div class="node" style="left:430px;top:60px;"><span class="nheart">♥</span><div class="nimg"></div><div class="ntitle">Sutton Hoo Helmet</div><div class="nmeta">Room 41 · 7th c.</div></div>
+        <div class="node" style="left:625px;top:60px;"><div class="nimg"></div><div class="ntitle">Lewis Chessmen</div><div class="nmeta">Room 40 · 12th c.</div></div>
+        <div class="note-node" style="left:455px;top:216px;"><div class="ntag"><span class="chip mm">我的文字</span></div>青铜眉骨的弧线，让我想起严肃的长辈照片。</div>
+        <div class="note-node aigen" style="left:645px;top:216px;"><div class="ntag"><span class="chip ai">AI inference</span></div>头盔与棋子或都指向"权力如何被形象化"这一主题。</div>
+
+        <!-- 人像与叙事雕塑 -->
+        <div class="node" style="left:150px;top:354px;"><div class="nimg"></div><div class="ntitle">Hoa Hakananai'a</div><div class="nmeta">Room 24 · c.1200</div></div>
+        <div class="node" style="left:345px;top:354px;"><div class="nimg"></div><div class="ntitle">Parthenon Frieze</div><div class="nmeta">Room 18 · 5th c. BCE</div></div>
+        <div class="note-node aigen" style="left:545px;top:360px;"><div class="ntag"><span class="chip as">AI summary</span></div>两件人像跨越三千年，却同样以"面向观者"的姿态叙事。</div>
+
+        <div class="board-hint">拖拽卡片重新排布 · 双击空白添加便签</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 导出弹窗 ============ -->
+<div class="frame hidden" id="f-export">
+  <div class="topbar">
+    <div class="crumb"><span style="cursor:pointer;" onclick="show('f-lib')">参观库</span> &gt; British Museum &gt; <b>Memory Canvas</b></div>
+    <div class="top-acts"><div class="bg">Save Draft</div><div class="bd">Export ▾</div></div>
+  </div>
+  <div class="layout">
+    <div class="side">
+      <div class="lbl">ACTIVE VISIT</div><div class="vname">British Museum<br>2024-06-12</div>
+      <div class="nav" onclick="show('s1')">Import</div><div class="nav" onclick="show('s2')">Review &amp; Organize</div><div class="nav" onclick="show('s3')">Memory Canvas</div><div class="nav on" onclick="show('f-export')">Export</div><div class="nav" onclick="show('f-settings')">Settings</div>
+    </div>
+    <div class="s3-main" style="opacity:.5;pointer-events:none;">
+      <div class="s3-tool"><span class="eb">STEP 3</span><div class="s3-title">大英博物馆一日</div></div>
+      <div class="doc"><div class="dd">2024.06.12 · British Museum</div><h2>从一块石碑开始的下午</h2></div>
+    </div>
+  </div>
+  <div class="overlay">
+    <div class="modal">
+      <div class="modal-h"><div class="modal-t">导出笔记</div><div class="modal-x" onclick="show('s3')">✕</div></div>
+      <div class="modal-b">
+        <label style="display:block;font-size:11px;color:var(--text-3);margin-bottom:8px;">导出格式</label>
+        <div class="radiocards">
+          <div class="rcard on"><div class="rc-r"></div><div class="rc-ic"></div><div class="rc-t">PDF 文档</div><div class="rc-s">A4 分页 · 适合打印与存档</div></div>
+          <div class="rcard"><div class="rc-r"></div><div class="rc-ic"></div><div class="rc-t">长图</div><div class="rc-s">单张竖版 · 适合手机分享</div></div>
+        </div>
+        <label style="display:block;font-size:11px;color:var(--text-3);margin:16px 0 4px;">包含内容</label>
+        <div style="border:1px solid var(--border);border-radius:9px;padding:4px 14px;">
+          <div class="optrow"><div><div class="ot">照片</div><div class="os">本次参观已选的 5 张展品照片</div></div><div class="tg on"></div></div>
+          <div class="optrow"><div><div class="ot">我的反思笔记 <span class="chip mm">My memory</span></div><div class="os">你手写与保存的文字</div></div><div class="tg on"></div></div>
+          <div class="optrow"><div><div class="ot">AI 说明文字 <span class="chip as">AI summary</span></div><div class="os">客观展品说明</div></div><div class="tg on"></div></div>
+          <div class="optrow"><div><div class="ot">AI 推断内容 <span class="chip ai">AI inference</span></div><div class="os">联想与推测（虚线标注）</div></div><div class="tg"></div></div>
+          <div class="optrow"><div><div class="ot">展签原文 OCR <span class="chip ml">Museum label</span></div><div class="os">馆方标签识别文字</div></div><div class="tg"></div></div>
+        </div>
+      </div>
+      <div class="modal-f">
+        <span class="lnote">预计 3 页 · 含 5 张照片</span>
+        <button class="btn-sec" onclick="show('s3')">取消</button>
+        <button class="btn-pri" onclick="show('s3')">导出 PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 设置页 ============ -->
+<div class="frame hidden" id="f-settings">
+  <div class="topbar">
+    <div class="crumb"><span style="cursor:pointer;" onclick="show('f-lib')">参观库</span> &gt; <b>设置</b></div>
+    <div class="top-acts"><div class="bg">完成</div></div>
+  </div>
+  <div class="layout">
+    <div class="side">
+      <div class="lbl">ACTIVE VISIT</div><div class="vname">British Museum<br>2024-06-12</div>
+      <div class="nav" onclick="show('s1')">Import</div><div class="nav" onclick="show('s2')">Review &amp; Organize</div><div class="nav" onclick="show('s3')">Memory Canvas</div><div class="nav" onclick="show('f-export')">Export</div><div class="nav on" onclick="show('f-settings')">Settings</div>
+    </div>
+    <div class="set-main">
+      <div class="eyebrow" style="margin-bottom:14px;">SETTINGS · 设置</div>
+
+      <div class="set-sec">
+        <div class="st">AI 与识别</div>
+        <div class="ss">控制照片导入后 AI 如何识别与分组</div>
+        <div class="set-card">
+          <div class="set-row">
+            <div class="srl"><div class="srt">识别置信度阈值</div><div class="srs">低于此值的照片会进入「需核实」列表</div></div>
+            <select class="srsel"><option>50%（较多需核实）</option><option selected>60%（推荐）</option><option>75%（较少需核实）</option></select>
+          </div>
+          <div class="set-row">
+            <div class="srl"><div class="srt">默认分组维度</div><div class="srs">进入整理页时的初始分组方式</div></div>
+            <select class="srsel"><option selected>按主题</option><option>按拍摄顺序</option><option>按朝代</option><option>按展厅</option></select>
+          </div>
+          <div class="set-row">
+            <div class="srl"><div class="srt">生成 AI 推断内容 <span class="chip ai">AI inference</span></div><div class="srs">默认是否加入未经馆方核实的推测</div></div>
+            <div class="tg"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="set-sec">
+        <div class="st">来源标签显示</div>
+        <div class="ss">控制笔记与导出中各来源标签是否展示（语义规范固定，不可改）</div>
+        <div class="set-card">
+          <div class="set-row"><div class="srl"><div class="srt"><span class="chip ml">Museum label</span> 展签原文</div></div><div class="tg on"></div></div>
+          <div class="set-row"><div class="srl"><div class="srt"><span class="chip as">AI summary</span> AI 说明</div></div><div class="tg on"></div></div>
+          <div class="set-row"><div class="srl"><div class="srt"><span class="chip ai">AI inference</span> AI 推断</div></div><div class="tg on"></div></div>
+          <div class="set-row"><div class="srl"><div class="srt"><span class="chip mm">My memory</span> 我的反思</div></div><div class="tg on"></div></div>
+          <div class="set-row"><div class="srl"><div class="srt"><span class="chip conf">Confirmed</span> 已确认状态</div></div><div class="tg on"></div></div>
+        </div>
+      </div>
+
+      <div class="set-sec">
+        <div class="st">存储与隐私</div>
+        <div class="ss">照片与笔记的存放方式</div>
+        <div class="set-card">
+          <div class="set-row"><div class="srl"><div class="srt">照片存储位置</div><div class="srs">云端同步可跨设备访问</div></div><select class="srsel"><option selected>仅本地</option><option>云端同步</option></select></div>
+          <div class="set-row"><div class="srl"><div class="srt">导出时嵌入原图</div><div class="srs">关闭则导出文件更小（使用压缩图）</div></div><div class="tg on"></div></div>
+        </div>
+      </div>
+
+      <div class="set-sec">
+        <div class="st">导出默认</div>
+        <div class="ss">Export 弹窗打开时的初始选项</div>
+        <div class="set-card">
+          <div class="set-row"><div class="srl"><div class="srt">默认格式</div></div><select class="srsel"><option selected>PDF 文档</option><option>长图</option></select></div>
+          <div class="set-row"><div class="srl"><div class="srt">默认包含 AI 说明</div></div><div class="tg on"></div></div>
+          <div class="set-row"><div class="srl"><div class="srt">默认包含个人笔记</div></div><div class="tg on"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FRAMES = ['f-lib','f-new','s1','s1-empty','s1-done','s2','s2-order','s2-noverify','s3','s3-select','s3-canvas','s3-loading','f-export','f-settings'];
+function show(id){
+  FRAMES.forEach(f=>{const el=document.getElementById(f); if(el) el.classList.toggle('hidden', f!==id);});
+  document.querySelectorAll('.switch button').forEach(b=>b.classList.toggle('on', b.dataset.t===id));
+  window.scrollTo({top:0});
+}
+function s1view(v){
+  document.getElementById('s1-grid').classList.toggle('hidden', v!=='grid');
+  document.getElementById('s1-list').classList.toggle('hidden', v!=='list');
+  document.getElementById('vt-grid').classList.toggle('on', v==='grid');
+  document.getElementById('vt-list').classList.toggle('on', v==='list');
+}
+</script>
+</body>
+</html>
